@@ -13,6 +13,7 @@
   - `file_list.txt` にある動画と同名の `.SRT` / `.srt` を探して結合します。
   - SRT本文は日時、緯度、経度、相対高度、絶対高度だけに整理します。
 - `timestamp.py`
+  - YouTubeにアップロードした動画の概要欄に掲載するための、各個体のサムネイルを抜き出したタイムスタンプとその日の連番を作ります。
   - `YYYYMMDD{a-z}hhmm.jpg` 形式の画像ファイル名から、撮影タイムスタンプ一覧を作ります。
 
 ## Requirements
@@ -124,6 +125,8 @@ python3 merge_srt.py --ymd 20260612 --output 20260612_sea_turtle.srt
 ```
 
 ## Create Image Timestamp List
+
+`timestamp.py` は、YouTubeにアップロードした動画の概要欄に掲載するための一覧を生成します。各個体のサムネイルを抜き出した時刻をタイムスタンプにし、同じ日の中で `a`, `b`, `c` のような連番も併せて出力します。
 
 画像ファイル名が以下の形式の場合:
 

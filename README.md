@@ -1,20 +1,22 @@
 # seaturtle_drone_footage
 
-ウミガメのドローン撮影動画を処理するためのスクリプト集です。
+[日本語](README.ja.md)
 
-このリポジトリではスクリプトとREADMEのみを管理します。撮影動画、SRT、画像、作業用の `file_list.txt` はGit管理しません。
+Scripts for processing sea turtle drone footage.
+
+This repository tracks only scripts and documentation. Raw footage, SRT files, extracted images, and the working `file_list.txt` are intentionally not tracked by Git.
 
 ## Scripts
 
 - `merge.sh`
-  - SDカード内の指定日付の DJI MP4 を検索し、1本のMP4に結合します。
-  - 結合後、対応する同名SRTを `merge_srt.py` で結合します。
+  - Finds DJI MP4 files for a given date on an SD card and concatenates them into one MP4.
+  - After the MP4 merge succeeds, it merges the matching SRT files with `merge_srt.py`.
 - `merge_srt.py`
-  - `file_list.txt` にある動画と同名の `.SRT` / `.srt` を探して結合します。
-  - SRT本文は日時、緯度、経度、相対高度、絶対高度だけに整理します。
+  - Reads `file_list.txt` and finds `.SRT` / `.srt` files with the same base names as the listed videos.
+  - Normalizes each subtitle cue body to date/time, latitude, longitude, relative altitude, and absolute altitude.
 - `timestamp.py`
-  - YouTubeにアップロードした動画の概要欄に掲載するための、各個体のサムネイルを抜き出したタイムスタンプとその日の連番を作ります。
-  - `YYYYMMDD{a-z}hhmm.jpg` 形式の画像ファイル名から、撮影タイムスタンプ一覧を作ります。
+  - Generates a timestamp list and same-day sequence labels for sea turtle thumbnail images, intended for the description of a video uploaded to YouTube.
+  - Reads image filenames in the `YYYYMMDD{a-z}hhmm.jpg` format.
 
 ## Requirements
 
@@ -23,13 +25,13 @@
 - `ffmpeg`
 - `ffprobe`
 
-macOSでHomebrewを使う場合:
+On macOS with Homebrew:
 
 ```sh
 brew install ffmpeg
 ```
 
-動作確認:
+Check the installed tools:
 
 ```sh
 python3 --version
@@ -39,19 +41,19 @@ ffprobe -version
 
 ## Directory Assumptions
 
-デフォルトでは、SDカードの動画を以下から探します。
+By default, videos are searched under the SD card path below.
 
 ```text
 /Volumes/SDCARD256GB/DCIM
 ```
 
-対象ファイル名は DJI の日付付きMP4です。
+The target MP4 filenames should follow the DJI date pattern.
 
 ```text
 DJI_YYYYMMDD*.MP4
 ```
 
-SRTは各MP4と同じ場所に、同じベース名で存在する必要があります。
+Each SRT file must be in the same directory as its MP4 and use the same base name.
 
 ```text
 DJI_20260612074548_0241_D.MP4
@@ -60,14 +62,14 @@ DJI_20260612074548_0241_D.SRT
 
 ## Setup
 
-リポジトリを取得します。
+Clone the repository.
 
 ```sh
 git clone git@github.com:NorifumiOgawa/seaturtle_drone_footage.git
 cd seaturtle_drone_footage
 ```
 
-必要に応じて実行権限を付けます。
+Make the shell script executable if needed.
 
 ```sh
 chmod +x merge.sh
@@ -75,32 +77,32 @@ chmod +x merge.sh
 
 ## Merge MP4 and SRT
 
-SDカードがデフォルトパスにマウントされている場合:
+If the SD card is mounted at the default path:
 
 ```sh
 sh merge.sh -ymd 20260612
 ```
 
-出力:
+Output:
 
 ```text
 20260612_sea_turtle.mp4
 20260612_sea_turtle.srt
 ```
 
-SDカードや素材の場所が違う場合:
+If the SD card or source directory is elsewhere:
 
 ```sh
 sh merge.sh -ymd 20260612 -root /path/to/DCIM
 ```
 
-出力ファイル名を指定する場合:
+To specify the output filename:
 
 ```sh
 sh merge.sh -ymd 20260612 -root /path/to/DCIM -o 20260612_sea_turtle.mp4
 ```
 
-`-o` を指定した場合、SRTはMP4と同じベース名で出力されます。
+When `-o` is specified, the SRT is written with the same base name as the MP4.
 
 ```text
 custom_name.mp4
@@ -109,16 +111,16 @@ custom_name.srt
 
 ## Merge SRT Only
 
-`merge_srt.py` は `file_list.txt` を読みます。通常は `merge.sh` が自動生成するため単独実行は不要です。
+`merge_srt.py` reads `file_list.txt`. In normal use, `merge.sh` creates this file automatically, so running `merge_srt.py` directly is usually unnecessary.
 
-単独で実行する場合は、先に `file_list.txt` を用意します。
+If you run it directly, prepare `file_list.txt` first.
 
 ```text
 file '/Volumes/SDCARD256GB/DCIM/DJI_001/DJI_20260612074548_0241_D.MP4'
 file '/Volumes/SDCARD256GB/DCIM/DJI_001/DJI_20260612074735_0242_D.MP4'
 ```
 
-実行例:
+Example:
 
 ```sh
 python3 merge_srt.py --ymd 20260612 --output 20260612_sea_turtle.srt
@@ -126,28 +128,28 @@ python3 merge_srt.py --ymd 20260612 --output 20260612_sea_turtle.srt
 
 ## Create Image Timestamp List
 
-`timestamp.py` は、YouTubeにアップロードした動画の概要欄に掲載するための一覧を生成します。各個体のサムネイルを抜き出した時刻をタイムスタンプにし、同じ日の中で `a`, `b`, `c` のような連番も併せて出力します。
+`timestamp.py` generates a list for the description field of a video uploaded to YouTube. It turns thumbnail filenames for individual sea turtles into video timestamps and same-day sequence labels such as `a`, `b`, and `c`.
 
-画像ファイル名が以下の形式の場合:
+For image filenames like these:
 
 ```text
 20260612a0032.jpg
 20260612b0258.jpg
 ```
 
-一覧を標準出力に表示します。
+Print the list to standard output.
 
 ```sh
 python3 timestamp.py --ymd 20260612
 ```
 
-特定ディレクトリを対象にする場合:
+Target a specific directory.
 
 ```sh
 python3 timestamp.py -r ./20260612 --ymd 20260612
 ```
 
-ファイルに保存する場合:
+Save the list to a file.
 
 ```sh
 python3 timestamp.py -r ./20260612 --ymd 20260612 -o timestamps.txt
@@ -155,6 +157,6 @@ python3 timestamp.py -r ./20260612 --ymd 20260612 -o timestamps.txt
 
 ## Notes
 
-- `merge.sh` は実行時に作業用の `file_list.txt` を作成または上書きします。
-- `merge.sh` はメイン映像と音声のみを結合し、DJI MP4内の補助ストリームやメタデータストリームは出力に含めません。
-- 大きなMP4やJPG、SRTはGit管理対象外です。必要に応じて外部ストレージや別のバックアップ先で管理してください。
+- `merge.sh` creates or overwrites the working `file_list.txt` whenever it runs.
+- `merge.sh` merges only the main video stream and audio, if present. DJI auxiliary streams and metadata streams are not included in the output MP4.
+- Large MP4, JPG, and SRT files are not tracked by Git. Store them on external storage or another backup destination as needed.
